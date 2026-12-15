@@ -102,7 +102,7 @@ test('unpublish and meeting end cancel unanswered recording status requests', as
   await manager.stopAllFromMeeting(MEETING_ID);
   await settle();
   assert.equal(gateway.listenerCount(key), 0);
-  assert.equal(manager._originalAudioProbes.size, 0);
+  assert.equal(manager._microphoneProbes.size, 0);
   assert.equal(commands('startRecording').length, 0);
 });
 
