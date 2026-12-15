@@ -1,15 +1,16 @@
 {
   "name": "bbb-webrtc-sfu",
-  "version": "2.25.0-beta.3",
+  "version": "2.26.0",
   "private": true,
   "engines": {
-    "npm": ">=10.0.0",
-    "node": ">=22.0.0"
+    "npm": ">=11.0.0",
+    "node": ">=24.0.0"
   },
   "scripts": {
     "start": "node server.js",
     "lint": "./node_modules/.bin/eslint ./",
     "lint:file": "./node_modules/.bin/eslint",
+    "test": "node --test 'test/**/*.test.js'",
     "nodemon-start": "node_modules/nodemon/bin/nodemon.js server.js",
     "postinstall": "cd node_modules/sip.js/src/Grammar && mkdir -p dist && pegjs --extra-options-file peg.json src/Grammar.pegjs dist/Grammar.js"
   },
@@ -18,9 +19,9 @@
     "@livekit/rtc-node": "1.1.0",
     "bbb-sfurec-adapter": "git+https://github.com/mconf/bbb-sfurec-adapter.git#v1.0.0-dev.6",
     "config": "3.3.12",
-    "express": "4.22.2",
+    "express": "4.22.3",
     "ipaddr.js": "1.9.1",
-    "js-yaml": "4.3.1",
+    "js-yaml": "4.3.2",
     "kurento-client": "github:mconf/kurento-client-js#v6.18.0-mconf.1",
     "livekit-server-sdk": "2.19.1",
     "mcs-js": "github:mconf/mcs-js#v0.0.21",
