@@ -94,3 +94,30 @@ test('status recovery needs no new meeting event and skips unpublished tracks', 
   assert.equal(fake.sessions.size, 1);
   assert.ok(manager._activeRecordings.has(original.track.sid));
 });
+
+test('both microphone files use single-PC on start and resume, without changing camera recording', async (t) => {
+  const { manager, fake, main, original } = await setup(t);
+  const camera = trackEvent('camera');
+  const starts = () => fake.client.published.filter(m => m.id === 'startRecording');
+  for (const event of [main, original, camera]) manager._handleTrackPublished(event);
+  await waitFor(() => fake.sessions.size === 3);
+  manager.handleRecordingStatusChanged(MEETING_ID, false);
+  await waitFor(() => fake.sessions.size === 0);
+  manager.handleRecordingStatusChanged(MEETING_ID, true);
+  await waitFor(() => fake.sessions.size === 3);
+  assert.equal(starts().length, 6);
+  for (const cmd of starts()) {
+    const opts = cmd.adapterOptions.livekit;
+    if (opts.trackIds[0] === camera.track.sid) assert.ok(!Object.hasOwn(opts, 'singlePeerConnection'));
+    else assert.equal(opts.singlePeerConnection, true);
+  }
+});
+
+test('a regular meeting keeps its existing recorder options', async (t) => {
+  const { manager, gateway, main, fake } = await setup(t);
+  gateway.recordingStatus.recordOriginalAudio = false;
+  manager._handleTrackPublished(main);
+  await waitFor(() => fake.sessions.size === 1);
+  const cmd = fake.client.published.find(m => m.id === 'startRecording');
+  assert.deepEqual(cmd.adapterOptions.livekit, { room: MEETING_ID, trackIds: [main.track.sid] });
+});
